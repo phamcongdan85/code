@@ -1,20 +1,33 @@
-FROM python:3.12.1
+# ===== 1. Base image =====
+FROM python:3.9-slim
+
 WORKDIR /app
 
-# copy code
+# ===== 2. Cài system deps tối thiểu =====
+RUN apt-get update && apt-get install -y \
+    build-essential \
+    && rm -rf /var/lib/apt/lists/*
+
+# ===== 3. Upgrade pip =====
+RUN pip install --no-cache-dir --upgrade pip
+
+# ===== 4. Cài core ML libs (cache layer quan trọng nhất) =====
+RUN pip install --no-cache-dir \
+    torch==2.1.0 torchvision torchaudio
+
+# ===== 5. Cài PyG (match torch) =====
+RUN pip install --no-cache-dir \
+    torch-scatter torch-sparse torch-cluster torch-spline-conv \
+    -f https://data.pyg.org/whl/torch-2.1.0+cpu.html
+
+RUN pip install --no-cache-dir torch-geometric
+
+# ===== 6. Lib khác =====
+RUN pip install --no-cache-dir \
+    pandas numpy scikit-learn sentence-transformers pyspark
+
+# ===== 7. Copy code (đặt cuối để tận dụng cache) =====
 COPY . .
 
-# set pip index nội bộ (nếu có)
-# RUN pip config set global.index-url http://<pip-index>/simple
-
-# cài torch
-RUN pip install torch torchvision torchaudio pyspark
-
-# 🔥 PyG (quan trọng nhất)
-RUN pip install torch-scatter torch-sparse torch-cluster torch-spline-conv \
-    -f https://data.pyg.org/whl/torch-2.0.0+cpu.html
-
-RUN pip install torch-geometric
-
-# lib khác
-RUN pip install pandas numpy scikit-learn sentence-transformers 
+# ===== 8. Command (optional – có thể bỏ nếu dùng K8s command) =====
+# CMD ["python", "model/main.py"]
