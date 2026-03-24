@@ -18,5 +18,3 @@ RUN pip install torch-geometric
 
 # lib khác
 RUN pip install pandas numpy scikit-learn sentence-transformers 
-
-CMD ["python", "model/main.py"]
