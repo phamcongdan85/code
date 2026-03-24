@@ -1,0 +1,22 @@
+FROM python:3.12.1
+WORKDIR /app
+
+# copy code
+COPY . .
+
+# set pip index nội bộ (nếu có)
+# RUN pip config set global.index-url http://<pip-index>/simple
+
+# cài torch
+RUN pip install torch torchvision torchaudio pyspark
+
+# 🔥 PyG (quan trọng nhất)
+RUN pip install torch-scatter torch-sparse torch-cluster torch-spline-conv \
+    -f https://data.pyg.org/whl/torch-2.0.0+cpu.html
+
+RUN pip install torch-geometric
+
+# lib khác
+RUN pip install pandas numpy scikit-learn sentence-transformers 
+
+CMD ["python", "model/main.py"]
